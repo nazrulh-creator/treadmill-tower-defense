@@ -523,7 +523,7 @@
     <div class="screen" id="scr-settings">
       <div class="pane">
         <div class="pane-head"><h2>Settings</h2><span class="rule"></span><button class="btn btn-line" id="btn-set-back" style="padding:8px 16px;font-size:12px">← Menu</button></div>
-        <p style="font-size:12px;color:var(--muted);line-height:1.5">Background music is generated live by the built-in synth; the sound button in-game still controls music/SFX/silence.</p>
+        <p style="font-size:12px;color:var(--muted);line-height:1.5">Background music plays as a looping medley of the songs switched on below. Combat keeps its own synth layer on top; the sound button in-game still controls music/SFX/silence.</p>
         <div id="set-now" style="font-size:12px;font-weight:700;color:var(--cgc-blue);margin:10px 0 14px"></div>
         <div id="set-tracks"></div>
         <div class="pane-head" style="margin-top:26px"><h2 style="font-size:18px">Game board</h2><span class="rule"></span></div>
@@ -779,7 +779,11 @@ const MUSIC = (() => {
   let scheduled = 0; /* debug: notes scheduled so far */
   /* the medley: the original atmosphere track plus the user's two songs,
      played in sequence (enabled ones only), looping forever */
-  const TRACKS = []; /* synth score only */
+  const TRACKS = [
+    { id: 'atmosphere', name: 'Office Atmosphere (original)', file: 'assets/atmosphere.m4a' },
+    { id: 'malaysian_dna', name: 'Malaysian DNA', file: 'assets/audio/malaysian_dna.mp3' },
+    { id: 'ini_masa_kita', name: 'Ini Masa Kita', file: 'assets/audio/ini_masa_kita.mp3' },
+  ];
   const trackEls = {}; /* id -> {el, node} */
   let currentTrack = null, atmoGain = null, atmoOk = false;
 
@@ -1722,7 +1726,7 @@ function defaultMeta() {
     quickstartSeen: false, tutorialDone: false, /* first-run onboarding */
     side: null, /* 'innovation' | 'governance' — chosen at the side-select splash */
     identity: null, /* set on first load: {mode:'guest', guestId, guestSince} or {mode:'user', name, token} */
-    music: {},
+    music: { atmosphere: true, malaysian_dna: true, ini_masa_kita: true },
   };
 }
 function loadMeta() {
@@ -5203,7 +5207,7 @@ const ui = {
     const now = $('set-now');
     if (!now) return;
     const p = MUSIC.nowPlaying;
-    now.textContent = p ? `♪ Now playing: ${p}` : (Object.values(meta.music).some(v => v !== false) ? '♪ Medley paused — click anywhere to start audio' : '♪ Synth score');
+    now.textContent = p ? `♪ Now playing: ${p}` : (Object.values(meta.music).some(v => v !== false) ? '♪ Medley paused — click anywhere to start audio' : '♪ All songs off — the synth lofi takes over');
   },
 
   buildPuBar() {
